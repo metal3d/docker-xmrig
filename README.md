@@ -126,14 +126,27 @@ use the GPU.
 If an older version of this image fails with a mount error such as
 `libnvidia-ml.so.1: file exists`, pull the latest image. Driver libraries are no longer bundled inside the image.
 
-## Notes about MSR (Model Specific Registry)
+## Notes about MSR (Model-Specific Registers)
 
-Xmrig requires setting MSR (Model Specific Registry) to achieve optimal hashrates. If MSR is not allowed, your hashrate
-will be low, and a warning will appear in the terminal. To enable MSR inside the container (for Podman), use the
-following commands:
+XMRig can tune CPU Model-Specific Registers (MSR) to disable hardware prefetchers, which improves RandomX hashrate.
+This is optional: if it is not available, XMRig logs
+`FAILED TO APPLY MSR MOD, HASHRATE WILL BE LOW` and continues mining.
+
+On Linux, XMRig needs:
+
+- the host `msr` kernel module loaded with write access;
+- access to `/dev/cpu/*/msr` and `CAP_SYS_RAWIO`, usually granted by running a privileged container as root.
+
+Load the module on the **host** before starting the container:
 
 ```bash
-# Basic mining with CPU (replace podman with docker if you are using Docker)
+sudo modprobe msr allow_writes=on
+```
+
+Then run the container with `--privileged` (replace `podman` with `docker` if needed):
+
+```bash
+# Basic mining with CPU
 sudo podman run --rm -it \
     --privileged \
     ghcr.io/metal3d/xmrig:latest
@@ -145,6 +158,19 @@ sudo podman run --rm -it \
     -e CUDA=true \
     ghcr.io/metal3d/xmrig:latest
 ```
+
+`--privileged` gives the container broad access to the host: only use it if you need MSR tuning and trust the image.
+With rootless Podman, privileged mode is restricted by user namespaces and MSR writes may still be refused; run
+Podman with `sudo` (rootful) or disable MSR.
+
+To disable MSR and run without `--privileged`, pass the XMRig option explicitly:
+
+```bash
+docker run --rm -it \
+    ghcr.io/metal3d/xmrig:latest xmrig --randomx-wrmsr=-1
+```
+
+MSR changes are not persistent: XMRig restores the original values on exit, and a reboot resets them.
 
 ## Building the image
 
