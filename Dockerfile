@@ -44,6 +44,7 @@ RUN apt-get update \
         cmake \
         curl \
         libtool \
+        wget \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /xmrig
@@ -91,7 +92,6 @@ ENV POOL_USER="44vjAVKLTFc7jxTv5ij1ifCv2YCFe3bpTgcRyR6uKg84iyFhrCesstmWNUppRCrxC
     PRIORITY=0 \
     THREADS=0 \
     THREAD_DIVISOR="2" \
-    ACCESS_TOKEN="" \
     WORKERNAME="" \
     NICEHASH="true" \
     HTTP_HOST="0.0.0.0" \
