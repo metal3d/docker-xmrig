@@ -188,3 +188,13 @@ You can override versions or the container engine on the command line:
 ```bash
 make build VERSION=6.27.0 CUDA_PLUGIN_VERSION=6.22.1 CUDA_VERSION=11.5 CC=docker
 ```
+
+## Release process
+
+Commits follow the [Conventional Commits](https://www.conventionalcommits.org/) format so `git-cliff` can group
+changes in the changelog (`make changelog`).
+
+Publishing a GitHub release triggers two workflows:
+
+- `release.yaml` generates the release notes from git history with `git-cliff`;
+- `docker-build.yaml` builds and pushes the image to `ghcr.io/metal3d/docker-xmrig`.
